@@ -1,8 +1,7 @@
 import json
 from functools import lru_cache
-from typing import Any
 
-from pydantic import Field, field_validator
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,25 +16,17 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.groq.com/openai/v1"
     llm_timeout_seconds: int = 30
     llm_max_suggestions: int = 5
-    cors_origins: list[str] = Field(
-        default_factory=lambda: [
-            "http://localhost:5173",
-            "http://127.0.0.1:5173",
-        ]
+    cors_origins: str = Field(
+        default="http://localhost:5173,http://127.0.0.1:5173"
     )
 
-    @field_validator("cors_origins", mode="before")
-    @classmethod
-    def parse_cors_origins(cls, value: Any) -> Any:
-        if isinstance(value, list):
-            return value
+    def parsed_cors_origins(self) -> list[str]:
+        raw = self.cors_origins.strip()
+        if not raw:
+            return []
 
-        if isinstance(value, str):
-            raw = value.strip()
-            if not raw:
-                return []
-
-            # Accept JSON array format: ["https://foo.com", "http://localhost:5173"]
+        # Accept JSON array format: ["https://foo.com", "http://localhost:5173"]
+        if raw.startswith("["):
             try:
                 parsed = json.loads(raw)
                 if isinstance(parsed, list):
@@ -43,10 +34,8 @@ class Settings(BaseSettings):
             except json.JSONDecodeError:
                 pass
 
-            # Fallback for comma-separated format: https://foo.com,http://localhost:5173
-            return [item.strip() for item in raw.split(",") if item.strip()]
-
-        return value
+        # Fallback for comma-separated format: https://foo.com,http://localhost:5173
+        return [item.strip() for item in raw.split(",") if item.strip()]
 
     model_config = SettingsConfigDict(
         env_file=".env",
