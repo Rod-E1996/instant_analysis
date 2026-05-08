@@ -13,7 +13,7 @@ def build_analysis_prompt(dataset_profile: dict, max_suggestions: int = 5) -> st
 
     return (
         "You are a senior data analyst. Analyze the dataset profile and suggest visualizations.\n"
-        "Return ONLY a JSON array with 3 to {max_suggestions} objects.\n"
+        f"Return ONLY a JSON array with 3 to {max_suggestions} objects.\n"
         "Each object must include: title, chart_type, parameters, insight, metadata.\n"
         "Allowed chart_type values: bar, line, pie, scatter.\n"
         "parameters keys can include: x_axis, y_axis, group_by, limit.\n"
