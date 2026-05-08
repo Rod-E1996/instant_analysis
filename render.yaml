@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: instant-analysis-api
+    env: python
+    rootDir: apps/backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: Instant Analysis API
+      - key: APP_VERSION
+        value: 0.1.0
+      - key: API_PREFIX
+        value: /api
+      - key: MAX_UPLOAD_SIZE_BYTES
+        value: 10485760
+      - key: LLM_MODEL
+        value: groq/compound
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_TIMEOUT_SECONDS
+        value: 30
+      - key: LLM_MAX_SUGGESTIONS
+        value: 5
+      - key: LLM_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
